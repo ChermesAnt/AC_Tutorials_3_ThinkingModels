@@ -236,10 +236,6 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
 .trace-log li:last-child { animation: arrive .22s ease-out; }
 .trace-log strong { color: var(--cp-accent); }
 .trace-log .observation strong { color: var(--cp-link); }
-.ticket { display: grid; grid-template-columns: 1fr auto; align-items: center; border: 1px solid var(--cp-border-strong); border-radius: 12px; background: var(--cp-bg-elevated); }
-.ticket > div { padding: 14px; }
-.ticket .fare { align-self: stretch; display: grid; align-content: center; border-left: 2px dashed var(--cp-border-strong); font-size: 24px; color: var(--cp-accent); font-weight: 650; }
-.ticket small { display: block; color: var(--cp-text-muted); }
 #answers { display: grid; gap: 8px; }
 #answers button { text-align: left; justify-content: start; }
 #answers [aria-pressed="true"] { opacity: 1; }
@@ -292,7 +288,6 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
   .steps button { padding-inline: 2px; font-size: 14px; }
   th, td { padding: 7px 4px; font-size: 14px; }
   pre { font-size: 14px; }
-  .ticket > div { padding: 10px; }
 }
 @container (max-width: 265px) {
   #loopPath svg { width: 46px; }
@@ -369,8 +364,8 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
       <div class="prose">
         <p>It’s 09:03, and you’ve just reached the platform after walking via Park Lane. The 09:05 train is still there, so did you meet your goal?</p>
         <p>Not quite. You wanted to arrive <em>at least five minutes early</em>, so your deadline was 09:00, not 09:05. Leaving at 08:40 gave you 20 minutes: enough for Mill Road, which takes 18, but not for Park Lane, which takes 23. You could have spotted the problem before setting off, just by doing the sums. In fact, if you select <strong>Leave at 08:37</strong> in the panel, even the longer walk gets you there with exactly five minutes to spare. Finding a better plan from the facts we already have is an example of <dfn>reasoning</dfn>.</p>
-        <p>Some questions, however, can’t be settled by arithmetic. Select <strong>Check notice</strong> in the <a href="#journey">opening diagram</a>: flooding has closed Mill Road today, and nothing in the walking times could have told us so. In <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/#prompts" target="_blank" rel="noopener">Tutorial 2</a>, we supplied that notice ourselves. Without it, the route planner could only report <code>UNKNOWN</code>. A more useful assistant would be <dfn>proactive</dfn>: it would spot the gap and look up the notice itself. But how far should it be allowed to go on its own?</p>
-        <p>This tutorial follows a language model as it learns both skills: <em>reasoning</em>, to work out what it can from the facts it has, and <em>tool calling</em>, to look up the facts it lacks. In sections 1 to 3, it uses extra tokens to <a href="#thinking">work things out</a> before answering. In sections 4 and 5, it learns to call tools that <a href="#tools">fetch missing facts</a>. Finally, in sections 6 to 8, it combines the two to <a href="#agent">choose its own next steps</a>, and we return to the question of who should be allowed to act on them.</p>
+        <p>Some questions, however, can’t be settled by arithmetic. Select <strong>Check notice</strong> in the <a href="#journey">opening diagram</a>: flooding has closed Mill Road today, and nothing in the walking times could have told us so. In <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/#prompts" target="_blank" rel="noopener">Tutorial 2</a>, we supplied that notice ourselves. Without it, the route planner could only report <code>UNKNOWN</code>. A more useful assistant would be <dfn>proactive</dfn>: it would spot the gap and look up the notice itself. How would it decide what to do next?</p>
+        <p>This tutorial follows a language model as it learns both skills: <em>reasoning</em>, to work out what it can from the facts it has, and <em>tool calling</em>, to look up the facts it lacks. In sections 1 to 3, it uses extra tokens to <a href="#thinking">work things out</a> before answering. In sections 4 and 5, it learns to call tools that <a href="#tools">fetch missing facts</a>. In section 6, it combines the two to <a href="#agent">choose its own next steps</a>. In section 7, we ask <a href="#practice">when we need an agent</a> and how to test it.</p>
       </div>
       <div class="lab">
         <h3>Which walks get us there by 09:00?</h3>
@@ -381,7 +376,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         </figure>
         <output id="walkResult"></output>
         <div class="row"><button id="early">Leave at 08:37</button><button class="plain" id="resetTime">Reset</button></div>
-        <p class="note">The times, notices and bookings in this tutorial are fictional. The page runs the calculations locally and simulates the model and its tools.</p>
+        <p class="note">The times and notices in this tutorial are fictional. The page runs the calculations locally and simulates the model and its tools.</p>
       </div>
     </div>
   </details>
@@ -471,7 +466,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         <p>Running the tool is the application’s job. Select <strong>Run tool</strong>. Before contacting the road service, the application checks the tool name, the arguments and its permission to read the notices. The result carries the same call ID as the request, so the two can be paired <a class="cite" href="#ref-functions">(OpenAI, Function calling)</a>. The notice enters the model’s context as new <em>input</em> tokens, just as it did in Tutorial 2. This time, though, the model asked for it. Select <strong>Generate reply</strong> to see how it uses the notice.</p>
         <p>Those checks matter because the model’s request can be wrong. Select <strong>Missing road</strong>, which leaves out the road name, and run the tool again. The application returns an error without contacting the road service. Select <strong>Generate reply</strong>. Here the model asks which road we mean. Since our question already named Mill Road, it could also have corrected the call and tried again.</p>
         <p>The panel shows the request as JSON, a way of writing structured data as text. How does the application know which tokens belong to the request? One way is to use tags, just as we did with thinking tokens. In the Hermes format, the model puts each call between <code>&lt;tool_call&gt;</code> and <code>&lt;/tool_call&gt;</code>, and the application puts the result between <code>&lt;tool_response&gt;</code> and <code>&lt;/tool_response&gt;</code> <a class="cite" href="#ref-hermes">(NousResearch, Hermes Function Calling)</a>. When the model closes a call, generation pauses while the application checks and runs it. The model then carries on with the result in view. The exact markers vary, and many APIs handle the formatting for us.</p>
-        <p>This simple convention is what allows a language model to drive an agent. The model itself never does anything except predict the next token. But because the application treats certain tokens as requests and acts on them, the text the model writes can make things happen in the world: reading a notice, querying a timetable or, as we’ll see, buying a ticket. If we repeat the cycle of generating, pausing at a call, running it and adding the result, the model can work through a whole task one step at a time. That repeated cycle is the <a href="#agent">agent loop</a> we’ll meet in section 6.</p>
+        <p>This simple convention is what allows a language model to drive an agent. The model itself never does anything except predict the next token. But because the application treats certain tokens as requests and acts on them, the text the model writes can make things happen in the world: reading a notice or querying a timetable. If we repeat the cycle of generating, pausing at a call, running it and adding the result, the model can work through a whole task one step at a time. That repeated cycle is the <a href="#agent">agent loop</a> we’ll meet in section 6.</p>
         <p>Connecting one tool to one application like this is straightforward. But what if <a href="#mcp">several applications need the same tools</a>?</p>
       </div>
       <div class="lab">
@@ -520,7 +515,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
     </div>
   </details>
   <details id="agent">
-    <summary><span class="index">06</span><span class="topic">How does an agent choose its next step?</span><span class="subtle">A loop of decisions, actions and observations</span></summary>
+    <summary><span class="index">06</span><span class="topic">The agent loop</span><span class="subtle">A loop of decisions, actions and observations</span></summary>
     <div class="lesson">
       <div class="prose">
         <p>We can now give the model a request that needs several tools: “Find me the first train I can take. I’ll leave at 08:40 and I want five minutes on the platform. Try Mill Road first.” Which tools will it use? That depends on what the first call returns.</p>
@@ -528,7 +523,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         <p>Start with Mill Road closed and select <strong>Next step</strong> to alternate between the model’s requests and the tools’ replies. The closure rules out the shorter walk, so the agent checks Park Lane. Once it learns that Park Lane is open, it can work out that we’ll reach the platform at 09:03, and adding five minutes gives 09:08. That is the earliest acceptable <em>departure</em>, not a train we’ve found, so the agent needs one more lookup. Only the timetable can tell it that the next train leaves at 09:20.</p>
         <p>Different observations lead to different plans. Select <strong>Open</strong> and run again. One lookup is enough: we already know the first train leaves at 09:05, and Mill Road gets us there at 08:58. Select <strong>No response</strong> instead, and the road service times out. A timeout isn’t a closure, so rather than guessing, the agent should say what it couldn’t verify.</p>
         <p>Normally, the loop ends when the model answers, but the application can also impose a limit. Move the <strong>Maximum tool calls</strong> slider to 2 and run the closed case again. When the model asks for a third lookup, the application refuses to send it, and the agent has to give a partial answer. That is still better than inventing a departure.</p>
-        <p>Our agent needed both of the skills from the introduction. Reasoning told it to check Park Lane once Mill Road was closed and to look for trains from 09:08 onwards. Tools told it which roads were open and when the next train left. Neither skill alone would have found the 09:20. Now that the agent has found a train, does that give it <a href="#actions">permission to buy a ticket</a>?</p>
+        <p>Our agent needed both of the skills from the introduction. Reasoning told it to check Park Lane once Mill Road was closed and to look for trains from 09:08 onwards. Tools told it which roads were open and when the next train left. Neither skill alone would have found the 09:20.</p>
       </div>
       <div class="lab">
         <h3>Find the first suitable train</h3>
@@ -550,41 +545,16 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
       </div>
     </div>
   </details>
-  <details id="actions">
-    <summary><span class="index">07</span><span class="topic">Who authorizes an action?</span><span class="subtle">From reading a timetable to buying a ticket</span></summary>
-    <div class="lesson">
-      <div class="prose">
-        <p>“Find me a train” and “Buy me a ticket” differ by only a few words, but the second brings us back to the question we raised in the introduction. How far should an assistant be allowed to go on its own?</p>
-        <p>Looking up a departure only reads data. Booking a ticket, on the other hand, changes a reservation record and may spend money. Changes like these are called <dfn>side effects</dfn>. The safest starting point is to give each system only the tools it needs, so a journey planner that only recommends trains shouldn’t have a booking tool at all.</p>
-        <p>Suppose, though, that we do ask the agent to buy the 09:20 ticket. Before the booking tool runs, the application checks that we have access and shows us the exact journey, quantity and fare for approval <a class="cite" href="#ref-approval">(OpenAI, Human review)</a>. Select <strong>Decline</strong>, and the booking tool never runs. Only we can give this approval: text in a timetable or a tool result can’t authorize a purchase on our behalf.</p>
-        <p>Approval, however, is only half the story. Select <strong>Lost reply</strong> and approve the simulated booking. The request goes out, but no receipt comes back. Does that mean the booking failed?</p>
-        <p>Not necessarily. Select <strong>Check booking</strong>, and you’ll see that the reservation exists. Had the agent simply sent a fresh purchase request, we could have ended up with two tickets. To guard against this, some services accept an <dfn>idempotency key</dfn>, a unique identifier that lets them recognize retries of the same operation <a class="cite" href="#ref-retry">(Stripe, Idempotent requests)</a>. Here, request ID R17 plays that role.</p>
-        <p>Approval tells us what was allowed. The booking record tells us what actually happened, even if the receipt never arrived. We’ll need both when we <a href="#practice">evaluate an agent</a>.</p>
-      </div>
-      <div class="lab">
-        <h3>Simulate a ticket purchase</h3>
-        <p class="note">No money changes hands. Reset starts a fresh simulation.</p>
-        <div class="row" id="delivery" role="group" aria-label="What happens after approval?"><button>Receipt delivered</button><button>Lost reply</button></div>
-        <div class="ticket">
-          <div><small>Today · 1 adult · Single</small><strong>09:20 · Milltown to Central</strong><small>Booking request R17</small></div>
-          <div class="fare">£12</div>
-        </div>
-        <div class="row"><button id="approve" class="primary">Approve £12</button><button id="decline">Decline</button><button id="reconcile" hidden>Check booking</button><button id="bookingReset" class="plain">Reset</button></div>
-        <ol id="transactions" class="trace-log" aria-label="Booking events"></ol>
-        <output id="bookingNote" aria-live="polite"></output>
-      </div>
-    </div>
-  </details>
   <details id="practice">
-    <summary><span class="index">08</span><span class="topic">When do we need an agent?</span><span class="subtle">Choosing a system and testing it</span></summary>
+    <summary><span class="index">07</span><span class="topic">When do we need an agent?</span><span class="subtle">Choosing a system and testing it</span></summary>
     <div class="lesson">
       <div class="prose">
         <p>Before we evaluate an agent, it’s worth asking whether we need one at all. We could have solved our whole two-road problem with a few lines of ordinary code, so why give a model the choice of what to do next?</p>
         <p>When the rules are fixed, it is usually better to write them down. A calculator can add 23 minutes to 08:40, and a conventional program can check Mill Road and then, if needed, Park Lane. Even a program that branches on a tool result is still a fixed <dfn>workflow</dfn>, because the developer has specified every branch in advance.</p>
         <p>A model earns its place when the task varies. One traveler asks for a step-free route, while another needs to pick up a parcel on the way. A model can interpret each request and decide which information to collect, but that flexibility costs time and introduces new ways to make mistakes <a class="cite" href="#ref-workflow">(Anthropic, 2024)</a>.</p>
-        <p>That is why an agent must be tested on what it did, not just on what it said. Run the same questions with the roads open, closed and unconfirmed, and let a grader score each run, as we did with the attempts in <a href="#training">section 2</a>. Some checks are easy to write as code: compare the selected train with the timetable, count the tool calls and inspect the booking records. If the user declines a purchase, there must be no purchase. Other qualities, such as whether a reply explains a closure clearly, are hard to check with code. Another model can grade them, provided its grades are checked against human judgments <a class="cite" href="#ref-evals">(Anthropic, 2026)</a>. And because a model may make different choices on different runs, repeat each case several times.</p>
+        <p>That is why an agent must be tested on what it did, not just on what it said. Run the same questions with the roads open, closed and unconfirmed, and let a grader score each run, as we did with the attempts in <a href="#training">section 2</a>. Some checks are easy to write as code: compare the selected train with the timetable and count the tool calls. Other qualities, such as whether a reply explains a closure clearly, are hard to check with code. Another model can grade them, provided its grades are checked against human judgments <a class="cite" href="#ref-evals">(Anthropic, 2026)</a>. And because a model may make different choices on different runs, repeat each case several times.</p>
         <p>What do repeated runs tell us about reliability? In <a href="#compute">section 3</a>, we asked whether <em>at least one</em> attempt would succeed. A traveler who relies on the agent every morning wants it to succeed <em>every time</em>. If each run of the same task succeeds independently with probability <i>p</i>, the chance of success on all <i>k</i> runs is <i>p</i><sup><i>k</i></sup>. At 90% per run, the chance of eight successes in a row is only <span class="nowrap">0.9<sup>8</sup> ≈ 43%</span>, even though at least one success is almost certain <a class="cite" href="#ref-bench">(Yao et al., 2025)</a>.</p>
-        <p>Now try the five problems in the panel. For each one, ask yourself what is already known, what must be checked or looked up and who is allowed to act.</p>
+        <p>Now try the four problems in the panel. For each one, ask yourself what is already known, what must be checked or looked up and how to check the answer.</p>
       </div>
       <div class="lab">
         <div class="spread"><strong id="progress"></strong><button class="plain" id="restart">Start over</button></div>
@@ -596,25 +566,24 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
     </div>
   </details>
   <details id="conclusion">
-    <summary><span class="index">09</span><span class="topic">Conclusion</span><span class="subtle">What this tutorial covered and what we learned</span></summary>
+    <summary><span class="index">08</span><span class="topic">Conclusion</span><span class="subtle">What this tutorial covered and what we learned</span></summary>
     <div class="lesson">
       <div class="prose">
-        <p>This tutorial has explained how a language model can use thinking tokens to work out an answer, and how an agent can use tools to find missing information and act on it. We followed one journey from home to the station, from adding a few minutes to checking a booking.</p>
+        <p>This tutorial has explained how a language model can use thinking tokens to work out an answer, and how an agent can use tools to find missing information and act on it. We followed one journey from home to the station, from adding a few minutes to finding the next suitable train.</p>
         <p><strong>What we learned.</strong></p>
         <ul>
           <li><strong><em>A short answer can take several steps.</em></strong> The decoder wrote down the intermediate result 09:03 between <code>&lt;think&gt;</code> tags and then used it to decide whether we’d arrive by 09:00. Only “No” had to reach the user (<a href="#thinking">section 1</a>).</li>
           <li><strong><em>Training and inference do different jobs.</em></strong> Training changes the weights, and what the grader rewards shapes what the model learns. At inference, we can spend extra computation on one solution or compare several, but the result is only as good as the grader we use to choose (<a href="#training">section 2</a> and <a href="#compute">section 3</a>).</li>
           <li><strong><em>A tool call is a request.</em></strong> The model proposed a road lookup in tagged tokens, and the application checked it, ran it and added the result to the context. An MCP server can make the same lookup available to many applications through a common interface (<a href="#tools">section 4</a> and <a href="#mcp">section 5</a>).</li>
           <li><strong><em>An observation can change the plan.</em></strong> With Mill Road open, one lookup was enough. With it closed, the agent needed another route and a later train (<a href="#agent">section 6</a>).</li>
-          <li><strong><em>Permission and success are separate questions.</em></strong> Approval allowed a purchase, but only the booking record told us whether it had happened (<a href="#actions">section 7</a>).</li>
         </ul>
-        <p><strong>Choosing a system.</strong> As we saw in <a href="#practice">section 8</a>, the key question is who should choose the next step. If we already know the rules, we can simply write them down. If the right step depends on interpreting an unfamiliar request, we can let a model propose it while keeping the application responsible for what actually runs. Either way, test each case several times and judge the system by what it does, not just what it says.</p>
+        <p><strong>Choosing a system.</strong> As we saw in <a href="#practice">section 7</a>, the key question is who should choose the next step. If we already know the rules, we can simply write them down. If the right step depends on interpreting an unfamiliar request, we can let a model propose it while keeping the application responsible for what actually runs. Either way, test each case several times and judge the system by what it does, not just what it says.</p>
         <p>Looking back over the series, <a href="https://chermesant.github.io/AC_Tutorials_Attention/" target="_blank" rel="noopener">Tutorial 1</a> followed a single Attention head, and <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">Tutorial 2</a> showed how Attention fits into encoders and decoders. In this tutorial, the decoder learned to work through a problem before answering, and an application let it look things up and act. Underneath, it is still the same decoder, generating one token at a time from <span class="nowrap"><i>P</i>(<i>t</i><sub><i>i</i>+1</sub> ∣ <i>t</i><sub>0</sub>, …, <i>t</i><sub><i>i</i></sub>)</span>: thinking tokens are ordinary outputs, and tool results are simply more context. A future tutorial in this series will look more closely at how such models are trained.</p>
       </div>
     </div>
   </details>
   <details id="references">
-    <summary><span class="index">10</span><span class="topic">References</span><span class="subtle">Original papers and further reading</span></summary>
+    <summary><span class="index">09</span><span class="topic">References</span><span class="subtle">Original papers and further reading</span></summary>
     <div class="lesson">
       <div class="prose">
         <ol class="refs">
@@ -631,8 +600,6 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
           <li id="ref-architecture">Model Context Protocol. <cite>Architecture overview.</cite> <a href="https://modelcontextprotocol.io/docs/learn/architecture" target="_blank" rel="noopener">MCP documentation</a><span class="note">Describes the roles of the host, clients and local or remote servers.</span></li>
           <li id="ref-protocol">Model Context Protocol. <cite>Tools.</cite> <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Protocol specification</a><span class="note">Defines the messages for listing and calling tools, their schemas and their results.</span></li>
           <li id="ref-react">Yao, S., Zhao, J., Yu, D., et al. (2023). <cite>ReAct: Synergizing reasoning and acting in language models.</cite> ICLR. <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">arXiv:2210.03629</a><span class="note">Interleaves reasoning and actions so that observations can affect later decisions.</span></li>
-          <li id="ref-approval">OpenAI. <cite>Guardrails and human review.</cite> <a href="https://developers.openai.com/api/docs/guides/agents/guardrails-approvals/" target="_blank" rel="noopener">API guide</a><span class="note">Distinguishes automatic checks from approval decisions for sensitive actions.</span></li>
-          <li id="ref-retry">Stripe. <cite>Idempotent requests.</cite> <a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">API reference</a><span class="note">Shows how a service can recognize a retry after a connection failure.</span></li>
           <li id="ref-workflow">Anthropic (2024). <cite>Building effective agents.</cite> <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Engineering article</a><span class="note">Distinguishes predefined workflows from systems in which a model selects the steps.</span></li>
           <li id="ref-evals">Anthropic (2026). <cite>Demystifying evals for AI agents.</cite> <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Engineering article</a><span class="note">Explains how code-based, model-based and human graders can score what an agent did and the outcome it produced.</span></li>
           <li id="ref-bench">Yao, S., Shinn, N., Razavi, P. and Narasimhan, K. (2025). <cite>τ-bench: A benchmark for tool-agent-user interaction in real-world domains.</cite> ICLR. <a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">arXiv:2406.12045</a><span class="note">Checks the final database state and introduces pass^<i>k</i>, the probability of success on all <i>k</i> independent runs, averaged over tasks.</span></li>
@@ -1014,42 +981,6 @@ $('limit').oninput = $('agentReset').onclick = resetAgent;
 $('agentStep').onclick = agentStep;
 $('agentRun').onclick = () => { while (!stopped) agentStep(); };
 
-let lostReply, booking;
-function resetBooking() {
-  booking = null;
-  $('transactions').replaceChildren();
-  $('approve').disabled = $('decline').disabled = false;
-  $('reconcile').hidden = true;
-  logEvent('transactions', 'Model', 'Propose one ticket for the 09:20 train.');
-  $('bookingNote').textContent = 'Awaiting your decision. No purchase request has been sent.';
-}
-group('delivery', i => { lostReply = Boolean(i); resetBooking(); });
-$('bookingReset').onclick = resetBooking;
-function confirmBooking() {
-  $('reconcile').hidden = true;
-  logEvent('transactions', 'Service', `Receipt ${booking.receipt} · ${booking.quantity} ticket · ${booking.fare}`, true);
-  $('bookingNote').textContent = 'One ticket confirmed. The service recorded one purchase for request R17.';
-}
-$('decline').onclick = () => {
-  $('approve').disabled = $('decline').disabled = true;
-  logEvent('transactions', 'User', 'Declined.');
-  $('bookingNote').textContent = 'No booking call was made. No ticket was purchased.';
-};
-$('approve').onclick = () => {
-  $('approve').disabled = $('decline').disabled = true;
-  logEvent('transactions', 'User', 'Approved the £12 ticket.');
-  logEvent('transactions', 'App', 'Send booking request R17.');
-  booking = {receipt: 'T42', fare: '£12', quantity: 1};
-  if (!lostReply) return confirmBooking();
-  logEvent('transactions', 'App', 'Timed out waiting for a receipt.');
-  $('reconcile').hidden = false;
-  $('bookingNote').textContent = 'Status unknown. Check the record for R17 before attempting another purchase.';
-};
-$('reconcile').onclick = () => {
-  logEvent('transactions', 'App', 'Look up R17 without placing a new order.');
-  confirmBooking();
-};
-
 const quiz = [
   {
     question: 'The reply is one word. Can we tell how many thinking tokens the model generated?',
@@ -1071,15 +1002,9 @@ const quiz = [
   },
   {
     question: 'A second app needs the same train lookup. What does an MCP server let us reuse?',
-    choices: ['The integration with the timetable service', 'The first user’s permission to buy tickets', 'The reasoning model’s learned weights'],
+    choices: ['The integration with the timetable service', 'The first user’s access rights', 'The reasoning model’s learned weights'],
     key: 0, section: 'mcp',
     reason: 'Both hosts can discover and call the same tool through MCP. Each still needs appropriate access, and neither has to use the same model.'
-  },
-  {
-    question: 'The booking tool timed out after an approved purchase request. What should the agent do next?',
-    choices: ['Announce that the booking failed', 'Check the original request’s status', 'Submit another order with a new ID'],
-    key: 1, section: 'actions',
-    reason: 'A missing receipt leaves the outcome unknown. Looking up the original request can confirm the purchase without risking a duplicate.'
   }
 ];
 let question = 0, score = 0;
