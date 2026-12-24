@@ -199,7 +199,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; font-size: 
 .tokens .hot { color: var(--cp-accent); border-color: var(--cp-accent); background: var(--cp-highlight); animation: arrive .22s ease-out; }
 .tokens .final { color: var(--cp-accent-fg); background: var(--cp-accent); }
 .tokens .tag { font-family: Consolas, "Courier New", Courier, monospace; font-size: 14px; }
-.math { font: 1.15em/1.45 "Cambria Math", Cambria, "Times New Roman", serif; text-align: center; }
+.math { line-height: 1.45; text-align: center; }
 /* The same maths typefaces as Tutorials 1 and 2: Cambria Math for upright symbols, Cambria for italic variables. */
 math { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.1em; }
 .math, sub, sup { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-variant-numeric: lining-nums tabular-nums; }
@@ -209,7 +209,7 @@ sub, sup { font-size: .72em; line-height: 0; position: relative; vertical-align:
 sub { top: .24em; }
 sup { top: -.5em; }
 .formula { display: flex; justify-content: center; overflow-x: auto; padding: 4px 0; }
-math[display="block"] { font-size: 1.38rem; }
+math[display="block"] { font-size: inherit; }
 .nowrap { white-space: nowrap; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; }
 th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--cp-border); }
@@ -269,7 +269,6 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
   .lesson { font-size: 16px; gap: 16px; }
   summary { grid-template-columns: 28px minmax(0, 1fr) 20px; padding-inline: 0; }
   summary .subtle { font-size: 14px; }
-  math[display="block"] { font-size: 1.15rem; }
 }
 @media (max-width: 900px) and (min-width: 721px), (max-width: 520px) {
   .scene button { padding: 8px 6px; font-size: 14px; }
