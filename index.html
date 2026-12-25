@@ -72,6 +72,19 @@ html[data-theme="light"] {
   --cp-bg: color-mix(in srgb, var(--cp-bg-cool) 72%, var(--cp-surface));
   --cp-bg-light: color-mix(in srgb, var(--cp-bg-cool) 45%, var(--cp-surface));
 }
+/* Blue is what the model is given, rose is what it writes, green is on time or right, amber is late, closed or wrong. */
+html {
+  --role-fact: var(--cp-link);
+  --role-fact-text: color-mix(in srgb, var(--cp-link) 85%, var(--cp-text));
+  --role-fact-soft: color-mix(in srgb, var(--cp-link) 12%, transparent);
+  --role-error: color-mix(in srgb, var(--cp-warning) 78%, var(--cp-text));
+  --role-error-text: color-mix(in srgb, var(--cp-warning) 50%, var(--cp-text));
+  --role-error-soft: color-mix(in srgb, var(--cp-warning) 18%, transparent);
+  --role-good: var(--cp-success);
+  --role-good-text: color-mix(in srgb, var(--cp-success) 65%, var(--cp-text));
+  --role-good-soft: color-mix(in srgb, var(--cp-success) 14%, transparent);
+  --role-pair: color-mix(in srgb, var(--cp-link) 50%, var(--cp-accent));
+}
 * { box-sizing: border-box; }
 html { accent-color: var(--cp-accent); --cp-title-ink: CanvasText; }
 body {
@@ -126,10 +139,15 @@ h1 span { color: var(--cp-accent); display: block; }
 .scene svg { overflow: visible; stroke: var(--cp-text); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .scene text { font: 600 17px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-text); stroke: none; text-anchor: middle; }
 .scene .road { stroke: var(--cp-border-strong); stroke-dasharray: 4 6; stroke-width: 2; }
-.scene .wash { fill: var(--cp-highlight); stroke: none; }
-.scene .ink { stroke: var(--cp-accent); }
-.scene .trace { stroke-width: 3.5; stroke-dasharray: 1; animation: draw .8s ease-out both; }
-.scene text.active, #arrival { fill: var(--cp-accent); }
+.scene .wash { stroke: none; }
+.scene .home .wash { fill: var(--role-error-soft); }
+.scene .home .ink, .scene .barrier { stroke: var(--role-error); }
+.scene .train .wash { fill: var(--role-fact-soft); }
+.scene .train .ink, .scene .water { stroke: var(--role-fact); }
+.scene .trace { stroke: var(--role-good); stroke-width: 3.5; stroke-dasharray: 1; animation: draw .8s ease-out both; }
+.late .trace { stroke: var(--role-error); }
+.scene text.active, #arrival { fill: var(--role-good-text); }
+.late text.active, .late #arrival { fill: var(--role-error-text); }
 #arrival { font-size: 23px; font-weight: 650; }
 #notice { display: none; }
 .closed #notice { display: inline; }
@@ -175,9 +193,16 @@ footer a { color: inherit; }
   font-variant-numeric: tabular-nums; container-type: inline-size;
 }
 .lab .plain, .accent, .lab label strong { color: var(--cp-accent); }
+.blue, .lab label .blue { color: var(--role-fact-text); }
+.amber { color: var(--role-error-text); }
+.green { color: var(--role-good-text); }
 .lab label { font-size: 16px; }
 .lab input[type="range"] { display: block; width: 100%; min-width: 0; margin: 4px 0 0; height: 28px; }
-.lab output { display: block; background: var(--cp-accent-soft); border-left: 3px solid var(--cp-accent); padding: 10px 14px; }
+.lab output { display: block; background: var(--cp-surface-soft); border-left: 3px solid var(--cp-border-strong); padding: 10px 14px; }
+.lab output.reply { background: var(--cp-accent-soft); border-color: var(--cp-accent); }
+.lab output.good { background: var(--role-good-soft); border-color: var(--role-good); }
+.lab output.bad { background: var(--role-error-soft); border-color: var(--role-error); }
+.lab output a:not(:hover, :focus-visible) { color: color-mix(in srgb, var(--cp-link) 60%, var(--cp-text)); }
 .lab .note, .lab figcaption { line-height: 1.4; }
 .note strong { color: var(--cp-text); }
 :is(#compute, #tools, #mcp, #agent) .lab { gap: 8px; padding-block: 14px; }
@@ -192,13 +217,30 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; font-size: 
 .spot { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 1.5; }
 .label { fill: var(--cp-accent); font-weight: 650; }
 .tick { fill: var(--cp-text-muted); font-size: 14px; }
+:is(.label, .tick).blue { fill: var(--role-fact-text); }
+.label.green { fill: var(--role-good-text); }
+.label.amber { fill: var(--role-error-text); }
+:is(.curve, .guide).blue { stroke: var(--role-fact); }
+:is(.curve, .guide).green { stroke: var(--role-good); }
+.curve.amber { stroke: var(--role-error); }
+.guide.rose { stroke: var(--cp-accent); }
+:is(.guide.blue, .guide.green, .guide.rose) { stroke-width: 1.6; }
+.spot.green { fill: var(--role-good); }
+.spot.amber { fill: var(--role-error); }
+.early { fill: var(--role-good-soft); }
+.tardy { fill: var(--role-error-soft); }
+.gain { fill: var(--role-good-soft); }
+#timeline .curve { stroke-width: 4; }
+#tries { accent-color: var(--role-fact); }
 #timeline text { paint-order: stroke; stroke: var(--cp-surface); stroke-width: 4px; }
 .tokens { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .tokens span { padding: 5px 8px; font-size: 16px; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-radius: 8px; }
 .tokens .next { color: var(--cp-text-muted); background: none; border-style: dashed; }
-.tokens .hot { color: var(--cp-accent); border-color: var(--cp-accent); background: var(--cp-highlight); animation: arrive .22s ease-out; }
-.tokens .final { color: var(--cp-accent-fg); background: var(--cp-accent); }
-.tokens .tag { font-family: Consolas, "Courier New", Courier, monospace; font-size: 14px; }
+.tokens .given { background: var(--role-fact-soft); border-color: color-mix(in srgb, var(--role-fact) 40%, transparent); }
+.tokens .written { background: var(--cp-accent-soft); border-color: color-mix(in srgb, var(--cp-accent) 35%, transparent); }
+.tokens .tag { background: var(--cp-surface-soft); border-color: var(--cp-border-strong); font-family: Consolas, "Courier New", Courier, monospace; font-size: 14px; }
+.tokens .hot { color: var(--cp-accent); border-color: var(--cp-accent); background: var(--cp-highlight); box-shadow: inset 0 0 0 1px var(--cp-accent); animation: arrive .22s ease-out; }
+.tokens .final { color: var(--cp-accent-fg); background: var(--cp-accent); border-color: var(--cp-accent); }
 .math { line-height: 1.45; text-align: center; }
 /* The same maths typefaces as Tutorials 1 and 2: Cambria Math for upright symbols, Cambria for italic variables. */
 math { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.1em; }
@@ -214,31 +256,56 @@ math[display="block"] { font-size: inherit; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; }
 th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--cp-border); }
 thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
-#scores td:last-child { font-weight: 650; }
-#scores .reward { color: var(--cp-accent); background: var(--cp-accent-soft); }
+#scores td:last-child { font-weight: 650; color: var(--role-error-text); }
+#scores .reward { background: var(--role-good-soft); }
+#scores .reward td:last-child { color: var(--role-good-text); }
+#scores .skipped { color: var(--cp-text-muted); }
+#scores .amber { color: var(--role-error-text); }
+#scores .right::after { content: " ✓"; content: " ✓" / " right"; color: var(--role-good-text); font-weight: 650; }
+#scores .wrong::after { content: " ✕"; content: " ✕" / " wrong"; color: var(--role-error-text); font-weight: 650; }
 .channel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; text-align: center; }
 .node { padding: 10px 6px; border: 1px solid var(--cp-border-strong); border-radius: 10px; font-weight: 650; }
 .node small { display: block; margin-top: 4px; color: var(--cp-text-muted); font-weight: 400; }
 .node.active { border-color: var(--cp-accent); background: var(--cp-accent-soft); color: var(--cp-accent); }
+.node:last-child.active { border-color: var(--role-fact); background: var(--role-fact-soft); color: var(--role-fact-text); }
+.refused .node:last-child.active { border-color: var(--role-error); background: var(--role-error-soft); color: var(--role-error-text); }
 .channel svg { width: 64px; stroke: var(--cp-accent); stroke-width: 2; fill: none; }
-.channel .return { transform: rotate(180deg); }
+.channel .return { transform: rotate(180deg); stroke: var(--role-fact); }
+.refused .return { stroke: var(--role-error); }
 .channel .wire { stroke-dasharray: 1; animation: draw .42s ease-out both; }
 #loopPath svg { width: 120px; }
 #loopPath text { font: 600 14px "Segoe UI", Aptos, Calibri, sans-serif; fill: var(--cp-text); stroke: none; text-anchor: middle; }
 #loopPath g { stroke: var(--cp-border-strong); }
-#loopPath g.active { stroke: var(--cp-accent); }
-#loopPath .active text { fill: var(--cp-accent); }
+#outbound.active { stroke: var(--cp-accent); }
+#outbound.active text { fill: var(--cp-accent); }
+#inbound.active { stroke: var(--role-fact); }
+#inbound.active text { fill: var(--role-fact-text); }
+.lab pre { border-left: 3px solid var(--cp-accent); border-radius: 0 10px 10px 0; }
+#result, #packet.returned { border-color: var(--role-fact); }
+#result.refused { border-color: var(--role-error); }
+.field { color: var(--cp-text-muted); }
+mark { padding: 1px 4px; border-radius: 5px; background: color-mix(in srgb, var(--role-pair) 16%, transparent); color: color-mix(in srgb, var(--role-pair) 75%, var(--cp-text)); font-weight: 700; }
+#connections :is(rect, .store, .outside) { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
+#connections .live .client { fill: var(--cp-accent-soft); stroke: var(--cp-accent); }
+#connections .live .outside { fill: var(--role-fact-soft); stroke: var(--role-fact); }
+#connections .small { font-size: 14px; }
 .steps { display: flex; gap: 4px; }
 .steps button { flex: 1; padding: 6px; border: 0; border-radius: 0; color: var(--cp-text-muted); border-bottom: 2px solid var(--cp-border); }
 .steps button[aria-current="step"] { color: var(--cp-accent); border-color: var(--cp-accent); }
+.steps button:last-child[aria-current="step"] { color: var(--role-fact-text); border-color: var(--role-fact); }
 .trace-log { list-style: none; padding: 0; font-size: 15px; }
 .trace-log li { display: grid; grid-template-columns: 6em 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--cp-border); }
 .trace-log li:last-child { animation: arrive .22s ease-out; }
-.trace-log strong { color: var(--cp-accent); }
-.trace-log .observation strong { color: var(--cp-link); }
+.trace-log .model strong { color: var(--cp-accent); }
+.trace-log :is(.user, .tool) strong { color: var(--role-fact-text); }
+.trace-log .trouble { color: var(--role-error-text); }
+.trace-log span span { font-weight: 650; }
 #answers { display: grid; gap: 8px; }
-#answers button { text-align: left; justify-content: start; }
-#answers [aria-pressed="true"] { opacity: 1; }
+#answers button { display: flex; text-align: left; justify-content: start; }
+#answers .right { opacity: 1; background: var(--role-good-soft); border-color: var(--role-good); color: var(--role-good-text); }
+#answers .wrong { opacity: 1; background: var(--role-error-soft); border-color: var(--role-error); color: var(--role-error-text); }
+#answers .right::after { content: "✓"; content: "✓" / "right answer"; margin-left: auto; }
+#answers .wrong::after { content: "✕"; content: "✕" / "wrong answer"; margin-left: auto; }
 @media (min-width: 1200px) {
   .lesson { align-items: start; font-size: clamp(17px, 1vw, 21px); }
   .lesson:has(> .lab) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(32px, 3vw, 72px); }
@@ -327,24 +394,25 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         <path id="mill" class="road" d="M88 112C118 112 119 56 166 56H374C421 56 422 112 452 112"/>
         <path id="park" class="road" d="M88 112C118 112 119 168 166 168H374C421 168 422 112 452 112"/>
         <g id="route"></g>
-        <g transform="translate(44 108)">
+        <g class="home" transform="translate(44 108)">
           <path class="wash" d="M-23 21V-9L0-29 23-9V21Z"/>
           <path d="M-31-4 0-31 31-4M-23-10V21H23V-10M9-23V-31H18V-15M-30 21H30"/>
           <path class="ink" d="M-6 21V2H6V21M-17-2H-11V6H-17ZM11-2H17V6H11Z"/>
           <text y="47">Home</text><text y="70">08:40</text>
         </g>
-        <g transform="translate(496 105)">
+        <g class="train" transform="translate(496 105)">
           <path class="wash" d="M-23 17V-17Q-23-30 0-30T23-17V17Z"/>
           <path d="M-23 11V-17Q-23-30 0-30T23-17V11Q23 17 17 17H-17Q-23 17-23 11ZM-19 17L-28 27M19 17L28 27M-24 23H24M-7-30L-13-38H13L7-30M-17-17H17V-1H-17ZM0-17V-1"/>
           <g class="ink"><circle cx="-13" cy="8" r="3"/><circle cx="13" cy="8" r="3"/><path d="M-4 8H4"/></g>
           <text y="50">Station</text><text y="73">09:05</text>
         </g>
-        <g fill="var(--cp-surface)" class="ink"><circle cx="88" cy="112" r="4.5"/><circle cx="452" cy="112" r="4.5"/></g>
+        <g fill="var(--cp-surface)"><circle cx="88" cy="112" r="4.5"/><circle cx="452" cy="112" r="4.5"/></g>
         <text id="millLabel" x="270" y="35">Mill Road · 18 min</text>
         <text id="parkLabel" x="270" y="201">Park Lane · 23 min</text>
-        <g id="notice" class="ink" transform="translate(270 56)" stroke-width="2.5">
+        <g id="notice" class="barrier" transform="translate(270 56)" stroke-width="2.5">
           <path d="M-19 10V-7M19 10V-7"/><rect x="-24" y="-6" width="48" height="12" rx="2" fill="var(--cp-surface)"/>
           <path d="M-20 5L-13-5M-9 5L-2-5M2 5L9-5M13 5L20-5"/>
+          <path class="water" stroke-width="2" d="M-48 14q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0"/>
         </g>
         <text id="arrival" x="270" y="106"></text>
         <text id="margin" x="270" y="134"></text>
@@ -365,7 +433,7 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         <p>It’s 09:03, and you’ve just reached the platform after walking via Park Lane. The 09:05 train is still there, so did you meet your goal?</p>
         <p>Not quite. You wanted to arrive <em>at least five minutes early</em>, so your deadline was 09:00, not 09:05. Leaving at 08:40 gave you 20 minutes: enough for Mill Road, which takes 18, but not for Park Lane, which takes 23. You could have spotted the problem before setting off, just by doing the sums. In fact, if you select <strong>Leave at 08:37</strong> in the panel, even the longer walk gets you there with exactly five minutes to spare. Finding a better plan from the facts we already have is an example of <dfn>reasoning</dfn>.</p>
         <p>Some questions, however, can’t be settled by arithmetic. Select <strong>Check notice</strong> in the <a href="#journey">opening diagram</a>: flooding has closed Mill Road today, and nothing in the walking times could have told us so. In <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/#prompts" target="_blank" rel="noopener">Tutorial 2</a>, we supplied that notice ourselves. Without it, the route planner could only report <code>UNKNOWN</code>. A more useful assistant would be <dfn>proactive</dfn>: it would spot the gap and look up the notice itself. How would it decide what to do next?</p>
-        <p>This tutorial follows a language model as it learns both skills: <em>reasoning</em>, to work out what it can from the facts it has, and <em>tool calling</em>, to look up the facts it lacks. In sections 1 to 3, it uses extra tokens to <a href="#thinking">work things out</a> before answering. In sections 4 and 5, it learns to call tools that <a href="#tools">fetch missing facts</a>. In section 6, it combines the two to <a href="#agent">choose its own next steps</a>. In section 7, we ask <a href="#practice">when we need an agent</a> and how to test it.</p>
+        <p>This tutorial follows a language model as it learns both skills: <em>reasoning</em>, to work out what it can from the facts it has, and <em>tool calling</em>, to look up the facts it lacks. In sections 1 to 3, it uses extra tokens to <a href="#thinking">work things out</a> before answering. In sections 4 and 5, it learns to call tools that <a href="#tools">fetch missing facts</a>. In section 6, it combines the two to <a href="#agent">choose its own next steps</a>. In section 7, we ask <a href="#practice">when we need an agent</a> and how to test it. In most of our diagrams, blue is what the model is given, rose is what it writes, green is what’s right or on time, and amber is what’s wrong, late or closed.</p>
       </div>
       <div class="lab">
         <h3>Which walks get us there by 09:00?</h3>
@@ -446,10 +514,10 @@ thead th { font-size: 14px; color: var(--cp-text-muted); font-weight: 600; }
         <h3>Will at least one answer be right?</h3>
         <div class="row" id="sampling" role="group" aria-label="Dependence between attempts"><button>Independent attempts</button><button>Identical attempts</button></div>
         <label>Chance per attempt, <i>p</i>: <strong id="chanceValue"></strong><input type="range" id="chance" min="10" max="90" step="10" value="50"></label>
-        <label>Number of attempts, <i>k</i>: <strong id="triesValue"></strong><input type="range" id="tries" min="1" max="8" value="2"></label>
+        <label>Number of attempts, <i>k</i>: <strong class="blue" id="triesValue"></strong><input type="range" id="tries" min="1" max="8" value="2"></label>
         <figure>
           <svg class="plot" id="successPlot" viewBox="0 0 408 190" role="img" aria-label="Probability of at least one correct answer as the number of attempts increases"></svg>
-          <figcaption>Dashed line: the chance on a single attempt. These are calculated probabilities, not measurements of a model.</figcaption>
+          <figcaption>Dashed line: a single attempt. Shaded: what the extra attempts add. These are calculated probabilities, not measurements of a model.</figcaption>
         </figure>
         <div class="math" id="chanceRule"></div>
         <output id="chanceNote"></output>
@@ -623,6 +691,7 @@ function group(id, select, steps = false) {
   buttons.forEach((button, i) => button.onclick = () => choose(i));
   choose(0);
 }
+const mood = (id, kind = '') => { $(id).className = kind; };
 const chapters = [...document.querySelectorAll('main > details')];
 function sync() {
   $('expand').textContent = chapters.every(ch => ch.open) ? 'Collapse all' : 'Expand all';
@@ -663,9 +732,10 @@ group('mode', mode => {
   const closed = mode === 2;
   const road = mode === 0 ? 'mill' : 'park';
   $('journey').classList.toggle('closed', closed);
+  $('journey').classList.toggle('late', mode !== 0);
   $('millLabel').classList.toggle('active', mode === 0);
   $('parkLabel').classList.toggle('active', mode !== 0);
-  $('route').innerHTML = `<path class="ink trace" pathLength="1" d="${$(road).getAttribute('d')}"/>`;
+  $('route').innerHTML = `<path class="trace" pathLength="1" d="${$(road).getAttribute('d')}"/>`;
   $('arrival').textContent = closed ? 'Mill Road closed' : `Arrive at ${clock(start + walks[mode].minutes)}`;
   $('margin').textContent = ['2 min before the target', '3 min after the target', 'Park Lane gets us in at 09:03'][mode];
   $('caption').textContent = [
@@ -680,25 +750,27 @@ function showWalks() {
   $('leaveTime').textContent = clock(leave);
   $('leave').setAttribute('aria-valuetext', clock(leave));
   const x = t => 22 + (t - 510) * 10;
+  const row = i => 69 + i * 54;
   let art = `<path class="grid" d="M22 147H422"/>
-    <path class="guide" d="M${x(target)} 26V151M${x(train)} 26V151"/>
-    <text x="${x(target)}" y="18" text-anchor="end" class="label">Target 09:00</text>
-    <text x="${x(train)}" y="18" class="tick" text-anchor="middle">Train</text>`;
+    ${walks.map((_, i) => `<rect class="early" x="22" y="${row(i) - 7}" width="300" height="14"/><rect class="tardy" x="322" y="${row(i) - 7}" width="100" height="14"/>`).join('')}
+    <path class="guide green" d="M${x(target)} 26V151"/><path class="guide blue" d="M${x(train)} 26V151"/>
+    <text x="${x(target)}" y="18" text-anchor="end" class="label green">Target 09:00</text>
+    <text x="${x(train)}" y="18" class="tick blue" text-anchor="middle">Train</text>`;
   for (let t = 510; t <= 550; t += 5) {
     art += `<path class="grid" d="M${x(t)} 147v5"/><text x="${x(t)}" y="170" text-anchor="middle" class="tick">${clock(t)}</text>`;
   }
   const onTime = [];
   walks.forEach(({name, minutes}, i) => {
-    const arrival = leave + minutes, y = 69 + i * 54;
+    const arrival = leave + minutes, y = row(i), tone = arrival <= target ? 'green' : 'amber';
     if (arrival <= target) onTime.push(name);
     art += `<text x="22" y="${y-14}">${name} · ${minutes} min</text>
-      <text x="${x(arrival)}" y="${y-14}" text-anchor="middle" class="label">${clock(arrival)}</text>
-      <path class="grid" d="M22 ${y}H422"/>
-      <path class="curve" d="M${x(leave)} ${y}H${x(arrival)}"/>
-      <circle class="spot" cx="${x(leave)}" cy="${y}" r="4"/><circle class="spot" cx="${x(arrival)}" cy="${y}" r="6"/>`;
+      <text x="${x(arrival)}" y="${y-14}" text-anchor="middle" class="label ${tone}">${clock(arrival)}</text>
+      <path class="curve ${tone}" d="M${x(leave)} ${y}H${x(arrival)}"/>
+      <circle class="spot ${tone}" cx="${x(leave)}" cy="${y}" r="4"/><circle class="spot ${tone}" cx="${x(arrival)}" cy="${y}" r="6.5"/>`;
   });
   $('timeline').innerHTML = art;
   const result = ['Neither walk meets the target.', 'Only Mill Road meets the target.', 'Both walks meet the target.'][onTime.length];
+  mood('walkResult', ['bad', '', 'good'][onTime.length]);
   $('walkResult').textContent = `${target - leave} minutes available. ${result} ${walks.map(w => w.name + ': ' + clock(leave + w.minutes)).join('. ')}.`;
 }
 $('leave').oninput = showWalks;
@@ -714,8 +786,9 @@ function tokens(id, pieces, count, final = false) {
     const token = document.createElement('span');
     token.textContent = i < count ? piece : '…';
     if (i >= count) token.className = 'next';
+    else if (id === 'inputTokens') token.className = 'given';
     else if (final) token.className = 'final';
-    else if (i === count - 1 && id !== 'inputTokens') token.className = 'hot';
+    else token.className = i === count - 1 ? 'hot' : 'written';
     if (i < count && piece.startsWith('<')) token.classList.add('tag');
     return token;
   }));
@@ -760,9 +833,12 @@ const attempts = [[543, false], [553, false], [543, true]];
 group('rewardMode', strict => {
   const arrival = start + walks[1].minutes;
   $('scores').tBodies[0].innerHTML = attempts.map(([time, verdict], i) => {
-    const pass = verdict === (arrival <= target) && (!strict || time === arrival);
-    return `<tr class="${pass ? 'reward' : ''}"><th scope="row">${'ABC'[i]}</th><td>${clock(time)}</td><td>${verdict ? 'Yes' : 'No'}</td><td>${Number(pass)}</td></tr>`;
+    const rightTime = time === arrival, rightVerdict = verdict === (arrival <= target);
+    const pass = rightVerdict && (!strict || rightTime);
+    const timeClass = strict ? rightTime ? 'right' : 'wrong' : rightTime ? 'skipped' : 'skipped amber';
+    return `<tr class="${pass ? 'reward' : ''}"><th scope="row">${'ABC'[i]}</th><td class="${timeClass}">${clock(time)}</td><td class="${rightVerdict ? 'right' : 'wrong'}">${verdict ? 'Yes' : 'No'}</td><td>${Number(pass)}</td></tr>`;
   }).join('');
+  mood('rewardNote', strict ? 'good' : 'bad');
   $('rewardNote').textContent = strict
     ? 'Only A passes both checks. B gets the time wrong. C gives the right time but the wrong verdict.'
     : 'A and B earn the same reward. The verdict alone can’t tell us that B added ten extra minutes.';
@@ -782,15 +858,18 @@ function showChance() {
   for (const q of [0, .25, .5, .75, 1]) {
     art += `<path class="grid" d="M56 ${y(q)}H385"/><text x="46" y="${y(q)+5}" text-anchor="end" class="tick">${percent(q)}</text>`;
   }
-  art += `<path class="guide" d="M56 ${y(p)}H385M${x(n)} 138V${y(probability(n))}"/>
-    <polyline class="curve" points="${counts.map(k => `${x(k)},${y(probability(k))}`).join(' ')}"/>`;
+  const tone = identical ? 'amber' : 'green', gained = counts.slice(0, n);
+  art += `<path class="gain" d="M${gained.map(k => `${x(k)} ${y(probability(k))}`).join('L')}V${y(p)}H56Z"/>
+    <path class="guide rose" d="M56 ${y(p)}H385"/><path class="guide blue" d="M${x(n)} 138V${y(probability(n))}"/>
+    <polyline class="curve ${tone}" points="${counts.map(k => `${x(k)},${y(probability(k))}`).join(' ')}"/>`;
   for (const k of counts) {
-    art += `<circle cx="${x(k)}" cy="${y(probability(k))}" r="${k === n ? 7 : 3.5}" class="spot"/>
-      <text x="${x(k)}" y="158" text-anchor="middle" class="${k === n ? 'label' : 'tick'}">${k}</text>`;
+    art += `<circle cx="${x(k)}" cy="${y(probability(k))}" r="${k === n ? 7 : 3.5}" class="spot ${tone}"/>
+      <text x="${x(k)}" y="158" text-anchor="middle" class="${k === n ? 'label blue' : 'tick'}">${k}</text>`;
   }
   $('successPlot').innerHTML = art + '<text x="220" y="182" text-anchor="middle">Number of attempts</text>';
   const text = percent(probability(n)), exact = Math.abs(parseFloat(text) - probability(n) * 100) < 1e-9;
-  $('chanceRule').innerHTML = identical ? `All copies agree, so the chance stays at <span class="nowrap"><i>p</i> = ${percent(p)}</span>` : `<span class="nowrap">1 − (1 − <i>p</i>)<sup><i>k</i></sup></span> <span class="nowrap">= 1 − (1 − ${p})<sup>${n}</sup></span> <span class="nowrap">${exact ? '=' : '≈'} ${text}</span>`;
+  $('chanceRule').innerHTML = identical ? `All copies agree, so the chance stays at <span class="nowrap accent"><i>p</i> = ${percent(p)}</span>` : `<span class="nowrap">1 − (1 − <i class="accent">p</i>)<sup class="blue"><i>k</i></sup></span> <span class="nowrap">= 1 − (1 − <span class="accent">${p}</span>)<sup class="blue">${n}</sup></span> <span class="nowrap">${exact ? '=' : '≈'} <span class="green">${text}</span></span>`;
+  mood('chanceNote', identical ? 'bad' : n > 1 ? 'good' : '');
   $('chanceNote').textContent = `Chance of at least one correct answer: ${text}. ` +
     (identical ? 'Copying a solution does not create a new attempt.' :
     n === 1 ? 'Try a second independent attempt.' : 'A grader still has to pick out a correct answer from the candidates.');
@@ -824,17 +903,22 @@ function toolDirection(returning, finished = false) {
   arrow.style.visibility = finished ? 'hidden' : 'visible';
 }
 function formatMessage(message) {
-  const fields = Object.entries(message).map(([name, value]) => `  "${name}": ${JSON.stringify(value)}`);
+  const fields = Object.entries(message).map(([name, value]) => {
+    const text = JSON.stringify(value);
+    return `  <span class="field">"${name}"</span>: ${name.endsWith('id') ? `<mark>${text}</mark>` : text}`;
+  });
   return `{\n${fields.join(',\n')}\n}`;
 }
 let request, result;
 function showRequest() {
   result = undefined;
   toolDirection(false);
-  $('call').textContent = formatMessage(request);
+  $('toolPath').classList.remove('refused');
+  $('call').innerHTML = formatMessage(request);
   $('returned').hidden = true;
   $('runTool').disabled = false;
   $('reply').disabled = true;
+  mood('callNote');
   $('callNote').textContent = 'The model has proposed a lookup. No notice has been read yet.';
 }
 group('request', i => {
@@ -844,17 +928,22 @@ group('request', i => {
 $('callReset').onclick = showRequest;
 $('runTool').onclick = () => {
   result = lookup(request);
+  const refused = Boolean(result.error);
   $('returned').hidden = false;
-  $('result').textContent = formatMessage({call_id: request.call_id, output: result});
+  $('result').innerHTML = formatMessage({call_id: request.call_id, output: result});
+  $('result').classList.toggle('refused', refused);
   $('runTool').disabled = true;
   $('reply').disabled = false;
   toolDirection(true);
-  $('callNote').textContent = result.error ? 'The application rejected the input. No road service was contacted.' :
+  $('toolPath').classList.toggle('refused', refused);
+  mood('callNote', refused ? 'bad' : '');
+  $('callNote').textContent = refused ? 'The application rejected the input. No road service was contacted.' :
     'The application returned the notice with the same call ID. The model can now use it.';
 };
 $('reply').onclick = () => {
   toolDirection(false, true);
   $('reply').disabled = true;
+  mood('callNote', 'reply');
   $('callNote').textContent = 'Reply: ' + (result.error ? 'Which road should I check?' : `${result.road} is ${result.status}.`);
 };
 
@@ -867,19 +956,16 @@ let serverIndex = 0, messageIndex = 0;
 function showMcp() {
   const server = servers[serverIndex], returning = messageIndex === 2;
   $('connections').innerHTML = servers.map(({label, source}, i) => {
-    const selected = i === serverIndex;
-    const ink = selected ? 'var(--cp-accent)' : 'var(--cp-border-strong)';
-    const box = selected ? 'var(--cp-accent-soft)' : 'var(--cp-surface)';
-    return `<g transform="translate(0 ${i ? 129 : 63})">
-      <g stroke="${ink}" fill="${box}">
-        <rect x="13" y="-20" width="134" height="40" rx="8"/>
-        <rect x="223" y="-20" width="126" height="40" rx="8"/>
-      </g>
+    const selected = i === serverIndex, reading = selected && messageIndex > 0;
+    return `<g class="${selected ? 'live' : ''}" transform="translate(0 ${i ? 129 : 63})">
+      <rect class="client" x="13" y="-20" width="134" height="40" rx="8"/>
+      <rect class="outside" x="223" y="-20" width="126" height="40" rx="8"/>
+      <path class="${reading ? 'outside' : 'store'}" d="M374-15V15a41 6 0 0 0 82 0V-15a41 6 0 0 0-82 0a41 6 0 0 0 82 0"/>
       <text x="80" y="5">Client ${i+1}</text><text x="286" y="5">${label} server</text>
-      <text x="414" y="5">${source}</text>
-      <path d="M351 0H369" class="${selected && messageIndex ? 'curve' : 'guide'}"/>
-      ${selected ? `<text x="185" y="-10" class="label">MCP</text>
-        <path class="curve" d="${returning ? 'M221 0H151M158-6L151 0 158 6' : 'M150 0H220M213-6L220 0 213 6'}"/>`
+      <text x="415" y="8" class="small">${source}</text>
+      <path d="M351 0H372" class="${reading ? 'curve blue' : 'guide'}"/>
+      ${selected ? `<text x="185" y="-10" class="label ${returning ? 'blue' : ''}">MCP</text>
+        <path class="curve ${returning ? 'blue' : ''}" d="${returning ? 'M221 0H151M158-6L151 0 158 6' : 'M150 0H220M213-6L220 0 213 6'}"/>`
         : '<path class="guide" d="M150 0H220"/>'}
     </g>`;
   }).join('');
@@ -896,21 +982,18 @@ function showMcp() {
     `The host has approved the model’s request. Client ${serverIndex+1} sends the tool name and arguments to the ${server.label.toLowerCase()} server.`,
     `The server returns “${text}” The host can now pass this observation to the model.`
   ];
-  $('packet').textContent = formatMessage(packets[messageIndex]);
+  $('packet').innerHTML = formatMessage(packets[messageIndex]);
+  $('packet').className = returning ? 'returned' : '';
   $('mcpNote').textContent = notes[messageIndex];
 }
 group('server', i => { serverIndex = i; showMcp(); });
 group('exchange', i => { messageIndex = i; showMcp(); }, true);
 
-function logEvent(id, actor, message, observation = false) {
+function logEvent(actor, message, trouble = false) {
   const row = document.createElement('li');
-  const label = document.createElement('strong');
-  label.textContent = actor;
-  const detail = document.createElement('span');
-  detail.textContent = message;
-  if (observation) row.className = 'observation';
-  row.append(label, detail);
-  $(id).append(row);
+  row.className = trouble ? 'trouble' : actor.toLowerCase();
+  row.innerHTML = `<strong>${actor}</strong><span>${message}</span>`;
+  $('history').append(row);
 }
 
 // This decision rule stands in for the model. It only sees observations already returned.
@@ -918,16 +1001,17 @@ function decide(observations) {
   const [mill, park, timetable] = observations;
   if (!mill) return {call: roadCall(walks[0].name)};
   if (mill.error) return {answer: 'I couldn’t check Mill Road. If it’s open, you can arrive at 08:58 for the 09:05. I can’t confirm that route.'};
-  if (mill.status === 'open') return {answer: 'Take Mill Road. You’ll arrive at 08:58, seven minutes before the 09:05 train.'};
+  if (mill.status === 'open') return {found: true, answer: 'Take Mill Road. You’ll arrive at 08:58, seven minutes before the 09:05 train.'};
   if (!park) return {call: roadCall(walks[1].name)};
   if (park.status !== 'open') return {answer: 'Mill Road is closed and I can’t confirm another open route.'};
   if (!timetable) return {call: trainCall(parkArrival + buffer)};
   if (timetable.error) return {answer: 'Park Lane gets you there at 09:03, but I couldn’t find a departure from 09:08 onwards.'};
-  return {answer: `Take Park Lane. You’ll arrive at ${clock(parkArrival)} for the ${timetable.departure} train. The 09:05 leaves only two minutes to spare.`};
+  return {found: true, answer: `Take Park Lane. You’ll arrive at ${clock(parkArrival)} for the ${timetable.departure} train. The 09:05 leaves only two minutes to spare.`};
 }
 let roadStatus, pending, observations, stopped;
-function renderAgent(message) {
+function renderAgent(message, kind) {
   $('callCount').textContent = `${observations.length} of ${$('limit').value} calls used`;
+  mood('agentNote', kind);
   $('agentNote').textContent = message;
   $('agentStep').disabled = $('agentRun').disabled = stopped;
   const returning = !pending && observations.length > 0;
@@ -939,7 +1023,7 @@ function renderAgent(message) {
 function resetAgent() {
   $('limitValue').textContent = $('limit').value;
   $('history').replaceChildren();
-  logEvent('history', 'User', 'Leave at 08:40. Allow five minutes before the train. Try Mill Road first.');
+  logEvent('User', 'Leave at 08:40. Allow five minutes before the train. Try Mill Road first.');
   pending = null;
   observations = [];
   stopped = false;
@@ -950,8 +1034,8 @@ function agentStep() {
   if (pending) {
     const observation = lookup(pending, roadStatus);
     observations.push(observation);
-    const message = observation.error || (observation.road ? `${observation.road} is ${observation.status}.` : `Next departure: ${observation.departure}.`);
-    logEvent('history', 'Tool', message, true);
+    const {error, road, status, departure} = observation;
+    logEvent('Tool', error || (road ? `${road} is <span class="${status === 'open' ? 'green' : 'amber'}">${status}</span>.` : `Next departure: ${departure}.`), Boolean(error));
     pending = null;
     renderAgent('This observation has joined the context. The model can answer or propose another call.');
     return;
@@ -959,18 +1043,18 @@ function agentStep() {
   const decision = decide(observations);
   if (decision.answer) {
     stopped = true;
-    logEvent('history', 'Model', 'Return an answer.');
-    renderAgent(decision.answer);
+    logEvent('Model', 'Return an answer.');
+    renderAgent(decision.answer, decision.found ? 'good' : 'bad');
     return;
   }
   const {name, arguments: args} = decision.call;
-  logEvent('history', 'Model', `${name}(${JSON.stringify(args)})`);
+  logEvent('Model', `${name}(${JSON.stringify(args)})`);
   if (observations.length >= $('limit').valueAsNumber) {
     stopped = true;
-    logEvent('history', 'App', 'Call limit reached. Request not sent.');
+    logEvent('App', 'Call limit reached. Request not sent.', true);
     renderAgent(observations.length === 1
       ? 'Mill Road is closed. I couldn’t check Park Lane or the next train.'
-      : 'Park Lane gets you there at 09:03. You need a departure at or after 09:08, but I couldn’t check the timetable.');
+      : 'Park Lane gets you there at 09:03. You need a departure at or after 09:08, but I couldn’t check the timetable.', 'bad');
     return;
   }
   pending = decision.call;
@@ -1013,17 +1097,21 @@ function ask() {
   $('progress').textContent = `Problem ${question + 1} of ${quiz.length}`;
   $('problem').textContent = item.question;
   $('feedback').textContent = 'Choose one answer.';
+  mood('feedback');
   $('advance').hidden = false;
   $('advance').disabled = true;
   $('advance').textContent = question === quiz.length - 1 ? 'See result' : 'Next problem';
   $('review').hidden = true;
   $('answers').replaceChildren(...item.choices.map((choice, i) => {
     const button = document.createElement('button');
-    button.textContent = choice;
+    button.innerHTML = `<span>${choice}</span>`;
     button.onclick = () => {
       button.setAttribute('aria-pressed', 'true');
+      button.classList.add('wrong');
       for (const answer of $('answers').children) answer.disabled = true;
+      $('answers').children[item.key].className = 'right';
       if (i === item.key) score++;
+      mood('feedback', i === item.key ? 'good' : 'bad');
       const verdict = i === item.key ? 'Correct. ' : `Not quite. Best choice: ${item.choices[item.key]}. `;
       $('feedback').innerHTML = `${verdict}${item.reason} <a href="#${item.section}">Revisit the example</a>.`;
       $('advance').disabled = false;
@@ -1037,6 +1125,7 @@ $('advance').onclick = () => {
     $('progress').textContent = 'Complete';
     $('problem').textContent = `${score} of ${quiz.length} correct`;
     $('answers').replaceChildren();
+    mood('feedback');
     $('feedback').textContent = 'Try a variation: what if we leave at 08:37 and Mill Road is closed?';
     $('advance').hidden = true;
     $('review').hidden = false;
