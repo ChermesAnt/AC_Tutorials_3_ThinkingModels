@@ -361,7 +361,7 @@ mark { padding: 1px 4px; border-radius: 5px; background: color-mix(in srgb, var(
   #loopPath text { display: none; }
   .node small { display: none; }
 }
-/* Page chrome, the same in all five tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
+/* Page chrome, the same in all six tutorials. Solid rose means "do this"; an outline or a raised tab means "selected". */
 html { --edge: color-mix(in srgb, var(--cp-text) 13%, var(--cp-surface)); --track: color-mix(in srgb, var(--cp-text) 7%, transparent); --lift: 0 0 2px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .14); }
 html[data-theme] body { background-image: none; }
 :focus-visible { outline-width: 2px; outline-offset: 2px; }
@@ -418,7 +418,7 @@ summary:hover::after { border-color: var(--cp-accent); }
 .lab output { border-radius: 0 6px 6px 0; }
 footer { margin-top: 8px; }
 
-@media (max-width: 1240px) {
+@media (max-width: 1340px) {
   .series { gap: 18px; }
   .series a:not([aria-current]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -429,7 +429,7 @@ footer { margin-top: 8px; }
 }
 @media (max-width: 620px) {
   header .mast { flex-wrap: wrap; gap: 0 12px; padding-top: 8px; }
-  .series { order: 3; width: 100%; height: 38px; margin: 0; gap: 26px; }
+  .series { order: 3; width: 100%; height: 38px; margin: 0; gap: 14px; }
   .series a { min-width: 24px; justify-content: center; }
 }
 @media (pointer: coarse) {
@@ -457,6 +457,7 @@ footer { margin-top: 8px; }
       <a href="#top" aria-current="page"><b>3</b> <span>Thinking agents</span></a>
       <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/"><b>4</b> <span>Model training</span></a>
       <a href="https://chermesant.github.io/AC_Tutorials_5_Multimodal/"><b>5</b> <span>Multimodal models</span></a>
+      <a href="https://chermesant.github.io/AC_Tutorial_6_DecisionModels/"><b>6</b> <span>Decision models</span></a>
     </nav>
     <button class="plain" id="expand">Expand all</button>
   </div>
@@ -563,7 +564,7 @@ footer { margin-top: 8px; }
         <p>A <dfn>reasoning model</dfn> is a language model that has been trained to make good use of thinking tokens: to break a problem into steps, try an alternative or check a calculation. We don’t need a new architecture for this. We can keep the <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/#decoder" target="_blank" rel="noopener">decoder of Tutorial 2</a> and its causal mask. What changes is how we train it.</p>
         <p>One way to encourage step-by-step working is simply to show it. If we put worked solutions in the prompt, the model tends to follow suit and write a <dfn>chain of thought</dfn> of its own <a class="cite" href="#ref-cot">(Wei et al., 2022)</a>. A prompt, however, changes only the context and leaves the weights untouched. To make the behavior part of the model itself, we can train it on worked solutions instead, adjusting the weights so that each token of a solution becomes more probable given the tokens before it. This is the same next-token training we met in <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/#tokens" target="_blank" rel="noopener">Tutorial 1</a>, applied to carefully chosen examples, and it is called <dfn>supervised fine-tuning</dfn>.</p>
         <p>Worked solutions take effort to write, so another approach lets the model learn from its own attempts. In one form of <dfn>reinforcement learning</dfn>, the model generates several solutions to a problem, and a <dfn>grader</dfn> scores each one. A grader can be a person, a program or another trained model. One that checks whether an answer is correct is also called a <dfn>verifier</dfn>. In our example, each solution earns a <dfn>reward</dfn> <i>r</i> = 1 if it passes the grader’s check and <i>r</i> = 0 if it fails. Training then adjusts the weights so that solutions with higher rewards become more likely on similar problems <a class="cite" href="#ref-r1">(DeepSeek-AI, 2025)</a>.</p>
-        <p>The three attempts in the panel show why the grading rule matters. With <strong>Verdict only</strong>, A and B both earn <i>r</i> = 1. That reward gives the model no reason to prefer A’s correct arrival time, 09:03, to B’s 09:13. Select <strong>Time and verdict</strong>, and only A passes. A useful grader has to check what we actually care about, and here that includes the arrival time. A future tutorial in this series will cover model training in more detail.</p>
+        <p>The three attempts in the panel show why the grading rule matters. With <strong>Verdict only</strong>, A and B both earn <i>r</i> = 1. That reward gives the model no reason to prefer A’s correct arrival time, 09:03, to B’s 09:13. Select <strong>Time and verdict</strong>, and only A passes. A useful grader has to check what we actually care about, and here that includes the arrival time. <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/#reinforcement" target="_blank" rel="noopener">Tutorial 4</a> covers model training in more detail.</p>
         <p>For now, what matters is that once training is over, the weights stay fixed. Using the trained model to answer new questions is called <dfn>inference</dfn>, as we saw in Tutorial 1. Can we still improve its answers at this stage by letting it <a href="#compute">think for longer</a>?</p>
       </div>
       <div class="lab">
@@ -727,7 +728,7 @@ footer { margin-top: 8px; }
           <li><strong><em>An observation can change the plan.</em></strong> With Mill Road open, one lookup was enough. With it closed, the agent needed another route and a later train (<a href="#agent">section 6</a>).</li>
         </ul>
         <p><strong>Choosing a system.</strong> As we saw in <a href="#practice">section 7</a>, the key question is who should choose the next step. If we already know the rules, we can simply write them down. If the right step depends on interpreting an unfamiliar request, we can let a model propose it while keeping the application responsible for what actually runs. Either way, test each case several times and judge the system by what it does, not just what it says.</p>
-        <p>Looking back over the series, <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/" target="_blank" rel="noopener">Tutorial 1</a> followed a single Attention head, and <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">Tutorial 2</a> showed how Attention fits into encoders and decoders. In this tutorial, the decoder learned to work through a problem before answering, and an application let it look things up and act. Underneath, it is still the same decoder, generating one token at a time from <span class="nowrap"><i>P</i>(<i>t</i><sub><i>i</i>+1</sub> ∣ <i>t</i><sub>0</sub>, …, <i>t</i><sub><i>i</i></sub>)</span>: thinking tokens are ordinary outputs, and tool results are simply more context. A future tutorial in this series will look more closely at how such models are trained.</p>
+        <p>Looking back over the series, <a href="https://chermesant.github.io/AC_Tutorials_1_Attention/" target="_blank" rel="noopener">Tutorial 1</a> followed a single Attention head, and <a href="https://chermesant.github.io/AC_Tutorials_2_EncodersDecoders/" target="_blank" rel="noopener">Tutorial 2</a> showed how Attention fits into encoders and decoders. In this tutorial, the decoder learned to work through a problem before answering, and an application let it look things up and act. Underneath, it is still the same decoder, generating one token at a time from <span class="nowrap"><i>P</i>(<i>t</i><sub><i>i</i>+1</sub> ∣ <i>t</i><sub>0</sub>, …, <i>t</i><sub><i>i</i></sub>)</span>: thinking tokens are ordinary outputs, and tool results are simply more context. In <a href="https://chermesant.github.io/AC_Tutorials_4_ModelTraining/" target="_blank" rel="noopener">Tutorial 4: Model Training</a>, we’ll look more closely at how such models learn.</p>
       </div>
     </div>
   </details>
